@@ -2,17 +2,11 @@
 
 > Your wardrobe. Your data.
 
-Closet Mate is a customized version of [Libre Closet](https://github.com/Lazztech/Libre-Closet). The upstream AGPL-3.0 license and attribution are retained.
-
-The easiest to deploy and host free, open-source, self-hosted wardrobe organizer! Catalog your clothes, upload photos, build outfits, and access everything from your phone as an offline-ready PWA - all on your own server.
+Closet Mate is a privacy-first digital wardrobe for organizing clothes, creating outfits, and planning what to wear. Your wardrobe can run entirely on your own server or device with no account, ads, or tracking required.
 
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
-[![Version](https://img.shields.io/github/v/tag/lazztech/libre-closet?label=Version&color=green)](https://github.com/lazztech/libre-closet/tags)
-[![GHCR Pulls](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fipitio.github.io%2Fbackage%2FLazztech%2FLibre-Closet%2Flibre-closet.json&query=downloads&label=GHCR%20pulls&logo=github&logoColor=959da5&labelColor=333a41)](https://github.com/lazztech/libre-closet/pkgs/container/libre-closet)
-[![Docker Pulls](https://img.shields.io/docker/pulls/lazztech/libre-closet?logo=docker&logoColor=959da5&labelColor=333a41&label=Docker%20Pulls)](https://hub.docker.com/r/lazztech/libre-closet)
-[![Join the Discussion](https://img.shields.io/badge/Community-Join%20the%20Discussion-2EA44F?logo=github&logoColor=white&labelColor=1F2937)](https://github.com/Lazztech/Libre-Closet/discussions)
 
-Crafted and engineered with care and intention by [Lazztech LLC](https://lazz.tech/about) 🖤
+Created by **Sagar Katwal**.
 
 ---
 
@@ -24,7 +18,7 @@ You can see an overview of the weather forecast for your area when you're schedu
 
 **`v0.4.0` Wardrobe Sharing - June 13, 2026**
 
-You can now share your Libre Closet wardrobe with your friends, or for the stylists out there, you may now use this tool to manage your client's wardrobes!
+You can now share your Closet Mate wardrobe with your friends, or for the stylists out there, you may now use this tool to manage your client's wardrobes!
 
 To share your wardrobe, navigate to your profile (either through the hamburger menu on mobile, or the navbar on desktop), click on "Wardrobe Sharing", then click "Create Invite Link", copy the link and send it to your friend. Have them do the same if you would like to share both ways.
 
@@ -48,27 +42,25 @@ For full details refer to the [CHANGELOG](CHANGELOG.md).
 ```bash
 docker run -d \
   -p 3000:3000 \
-  -v librecloset_data:/app/data \
-  ghcr.io/lazztech/libre-closet
+  -v closet-mate-data:/app/data \
+  closet-mate:latest
 ```
 
-Open [http://localhost:3000](http://localhost:3000). No account required by default.
-
-**Want to try it without self-hosting?** A public instance is running at [https://librecloset.lazz.tech](https://librecloset.lazz.tech) - register a free account to get started. No guest login exists, but registration is instant and requires no email verification.
+Open [http://localhost:3000](http://localhost:3000). No account is required by default.
 
 ---
 
 ## Screenshots
 
-Note, these screenshots are taken of the web application viewed as an installed standalone PWA. This tool may also be used like a traditional web app in the browser.
+Fresh Closet Mate interface previews:
 
-| Wardrobe (Mobile)                                                    | Outfits (Mobile)                                               | Outfit Schedule (Mobile)                                               | Outfit Builder (Mobile)                                        |
-| -------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------- |
-| ![Wardrobe grid](public/assets/screenshots/Screenshot_mobile_1.webp) | ![Outfits](public/assets/screenshots/Screenshot_mobile_2.webp) | ![Outfit Schedule](public/assets/screenshots/Screenshot_mobile_3.webp) | ![Outfit ](public/assets/screenshots/Screenshot_mobile_4.webp) |
+| Wardrobe (Desktop) | Outfit Studio (Desktop) |
+| --- | --- |
+| ![Closet Mate wardrobe](public/assets/screenshots/closet-mate-desktop.png) | ![Closet Mate outfit studio](public/assets/screenshots/closet-mate-outfits.png) |
 
-| Wardrobe (Desktop)                                            | Outfits (Desktop)                                       | Outfit Schedule (Desktop)                                       | Outfit Builder (Desktop)                                      |
-| ------------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------- |
-| ![Wardrobe grid](public/assets/screenshots/Screenshot_1.webp) | ![Outfits](public/assets/screenshots/Screenshot_2.webp) | ![Outfit Schedule](public/assets/screenshots/Screenshot_3.webp) | ![Outfit detail](public/assets/screenshots/Screenshot_4.webp) |
+| Profile (Desktop) | Wardrobe (Mobile) |
+| --- | --- |
+| ![Closet Mate profile](public/assets/screenshots/closet-mate-profile.png) | ![Closet Mate mobile wardrobe](public/assets/screenshots/closet-mate-mobile.png) |
 
 ---
 
@@ -88,9 +80,9 @@ Note, these screenshots are taken of the web application viewed as an installed 
 
 #### Performance
 
-Libre Closet is now more performant, making more efficient use of your existing hardware!
+Closet Mate is now more performant, making more efficient use of your existing hardware!
 
-We've [refactored the server](https://github.com/Lazztech/Libre-Closet/pull/79) resulting in nearly a 2x throughput increase, almost half the latency, and the lighthouse speed score has gone from [68/100](https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1779424001828-3096.report.html) to [99/100](https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1779843850519-27579.report.html).
+We've [refactored the server](https://github.com/Sagar Katwal/closet-mate/pull/79) resulting in nearly a 2x throughput increase, almost half the latency, and the lighthouse speed score has gone from [68/100](https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1779424001828-3096.report.html) to [99/100](https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1779843850519-27579.report.html).
 
 | Metric       | Before       | After        | Change      |
 | ------------ | ------------ | ------------ | ----------- |
@@ -104,7 +96,7 @@ We've [refactored the server](https://github.com/Lazztech/Libre-Closet/pull/79) 
 
 ## Self-hosting
 
-Libre Closet requires just one, easy to deploy and host docker container! It defaults to sqlite, and local filestorage so you don't need to worry about the headache of hosting and maintaining a postgres db and redis instance.
+Closet Mate requires just one, easy to deploy and host docker container! It defaults to sqlite, and local filestorage so you don't need to worry about the headache of hosting and maintaining a postgres db and redis instance.
 
 ### Docker (recommended)
 
@@ -113,15 +105,15 @@ Libre Closet requires just one, easy to deploy and host docker container! It def
 docker run -d \
   -p 3000:3000 \
   -v librecloset_data:/app/data \
-  ghcr.io/lazztech/libre-closet
+  ghcr.io/lazztech/closet-mate
 ```
 
 ### docker-compose
 
 ```yaml
 services:
-  libre-closet:
-    image: ghcr.io/lazztech/libre-closet
+  closet-mate:
+    image: ghcr.io/lazztech/closet-mate
     ports:
       - '3000:3000'
     volumes:
@@ -154,7 +146,7 @@ The app uses safe built-in defaults. Store local overrides in `.env.local` (igno
 | Variable                           | Description                                    | Default        | Example                                                                                   |
 | ---------------------------------- | ---------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------- |
 | `APP_NAME`                         | Display name shown in the UI and navbar        | `Closet Mate`  | `My awesome Closet manager`                                                               |
-| `DATA_PATH`                        | Directory for SQLite DB and uploaded files     | `./data`       | `./libre-closet-data`                                                                     |
+| `DATA_PATH`                        | Directory for SQLite DB and uploaded files     | `./data`       | `./closet-mate-data`                                                                     |
 | `AUTH_ENABLED`                     | Enable JWT user accounts and login             | `false`        | `true`                                                                                    |
 | `DISABLE_REGISTRATION`             | Disallows user sign ups when true              | `false`        | `true`                                                                                    |
 | `PWA_ENABLED`                      | Enable service worker and PWA install prompt   | `false`        | `true`                                                                                    |
@@ -165,15 +157,15 @@ The app uses safe built-in defaults. Store local overrides in `.env.local` (igno
 | `DATABASE_PORT`                    | Postgres port                                  | `5432`         | `9867`                                                                                    |
 | `DATABASE_USER`                    | Postgres user                                  | -              | `postgres`                                                                                |
 | `DATABASE_PASS`                    | Postgres password                              | -              | `7yfhcn2349cr32f`                                                                         |
-| `DATABASE_SCHEMA`                  | Postgres schema                                | `postgres`     | `libre-closet-schema`                                                                     |
+| `DATABASE_SCHEMA`                  | Postgres schema                                | `postgres`     | `closet-mate-schema`                                                                     |
 | `DATABASE_SSL`                     | Use SSL for Postgres                           | `false`        | `true`                                                                                    |
 | `FILE_STORAGE_TYPE`                | `local` or `object` (S3)                       | `local`        | `object`                                                                                  |
 | `OBJECT_STORAGE_ACCESS_KEY_ID`     | S3 access key                                  | -              | `AKIAIOSFODNN7EXAMPLE`                                                                    |
 | `OBJECT_STORAGE_SECRET_ACCESS_KEY` | S3 secret key                                  | -              | `wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY`                                                |
 | `OBJECT_STORAGE_ENDPOINT`          | S3-compatible endpoint URL                     | -              | `https://s3.example.com:8443`                                                             |
 | `OBJECT_STORAGE_REGION`            | S3 region                                      | `us-east-1`    | `us-west-1`                                                                               |
-| `OBJECT_STORAGE_BUCKET_NAME`       | S3 bucket name                                 | `libre-closet` | `my-awesome-closet-manager-bucket`                                                        |
-| `EMAIL_FROM_ADDRESS`               | From address for password reset emails         | -              | `LibreCloset@example.com`                                                                 |
+| `OBJECT_STORAGE_BUCKET_NAME`       | S3 bucket name                                 | `closet-mate` | `my-awesome-closet-manager-bucket`                                                        |
+| `EMAIL_FROM_ADDRESS`               | From address for password reset emails         | -              | `ClosetMate@example.com`                                                                 |
 | `EMAIL_TRANSPORT`                  | `gmail` or `mailgun`                           | `gmail`        | `mailgun`                                                                                 |
 | `EMAIL_API_KEY`                    | Mailgun API key                                | -              | `fyhn2437cryb248cbrdc32`                                                                  |
 | `PUBLIC_VAPID_KEY`                 | Optional web push public key                   | -              | Generated by `npx web-push generate-vapid-keys`                                           |
@@ -232,10 +224,10 @@ npx mikro-orm migration:create --config mikro-orm.postgres.cli-config.ts
 
 ```bash
 # Build image
-docker build --no-cache -f docker/Dockerfile . -t libre-closet:latest
+docker build --no-cache -f docker/Dockerfile . -t closet-mate:latest
 
 # Cross-compile for linux/amd64 (e.g. building on Apple Silicon for a VPS)
-docker buildx build --platform linux/amd64 --no-cache -f docker/Dockerfile . -t libre-closet:latest
+docker buildx build --platform linux/amd64 --no-cache -f docker/Dockerfile . -t closet-mate:latest
 ```
 
 ---
@@ -262,4 +254,4 @@ PRs and issues are welcome. This project is licensed under AGPL-3.0 - contributi
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/image?repos=Lazztech/Libre-Closet&type=date&legend=top-left)](https://www.star-history.com/?repos=Lazztech%2FLibre-Closet&type=date&legend=top-left)
+[![Star History Chart](https://api.star-history.com/image?repos=Sagar Katwal/closet-mate&type=date&legend=top-left)](https://www.star-history.com/?repos=Sagar Katwal%2Fcloset-mate&type=date&legend=top-left)

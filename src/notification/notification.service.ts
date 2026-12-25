@@ -23,11 +23,14 @@ export class NotificationService {
   ) {
     const publicKey = this.configService.get<string>('PUBLIC_VAPID_KEY') || '';
     const privateKey = this.configService.get<string>('PRIVATE_VAPID_KEY') || '';
-    this.webPushEnabled = Boolean(publicKey && privateKey);
+    const subject = this.configService.get<string>('SITE_URL') || '';
+    const validSubject =
+      subject.startsWith('https://') || subject.startsWith('mailto:');
+    this.webPushEnabled = Boolean(publicKey && privateKey && validSubject);
 
     if (this.webPushEnabled) {
       webpush.setVapidDetails(
-        this.configService.get('SITE_URL') || '',
+        subject,
         publicKey,
         privateKey,
       );

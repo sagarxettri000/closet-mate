@@ -142,7 +142,7 @@ export class WeatherService {
     try {
       const response = await fetch(url.toString(), {
         headers: {
-          'User-Agent': 'LibreCloset',
+          'User-Agent': 'ClosetMate',
           'Accept-Language': language || 'en',
         },
         signal: AbortSignal.timeout(5000),

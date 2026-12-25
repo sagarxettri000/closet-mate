@@ -54,7 +54,7 @@ describe('sqlite migrations', () => {
   let orm: MikroORM;
 
   beforeAll(async () => {
-    dir = mkdtempSync(join(tmpdir(), 'libre-closet-migrations-'));
+    dir = mkdtempSync(join(tmpdir(), 'closet-mate-migrations-'));
     orm = await MikroORM.init({
       driver: BetterSqliteDriver,
       dbName: join(dir, 'sqlite3.db'),

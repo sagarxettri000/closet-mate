@@ -82,7 +82,7 @@ import { ViewContextModule } from './view-context/view-context.module';
         }),
         PUBLIC_VAPID_KEY: Joi.string().allow('').default(''),
         PRIVATE_VAPID_KEY: Joi.string().allow('').default(''),
-        SITE_URL: Joi.string().default('https://librecloset.lazz.tech'),
+        SITE_URL: Joi.string().default('https://github.com/sagarxettri000/closet-mate'),
         ICON_NAME: Joi.string().default('closetmate_icon.webp'),
         WEATHER_CACHE_TTL_MS: Joi.number()
           .integer()
