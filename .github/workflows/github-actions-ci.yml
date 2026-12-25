@@ -46,7 +46,7 @@ jobs:
           npm run test:e2e:smoke
         env:
           CI: true
-          APP_NAME: Lazztech.Boilerplate
+          APP_NAME: Closet Mate
           ACCESS_TOKEN_SECRET: SecretKey
           PUSH_NOTIFICATION_ENDPOINT: test
           EMAIL_FROM_ADDRESS: test
@@ -59,7 +59,7 @@ jobs:
           npm run test:load
         env:
           CI: true
-          APP_NAME: Lazztech.Boilerplate
+          APP_NAME: Closet Mate
           ACCESS_TOKEN_SECRET: SecretKey
           PUSH_NOTIFICATION_ENDPOINT: test
           EMAIL_FROM_ADDRESS: test
@@ -95,7 +95,7 @@ jobs:
           npm run test:e2e:smoke
         env:
           CI: true
-          APP_NAME: Lazztech.Boilerplate
+          APP_NAME: Closet Mate
           ACCESS_TOKEN_SECRET: SecretKey
           PUSH_NOTIFICATION_ENDPOINT: test
           EMAIL_FROM_ADDRESS: test
@@ -118,7 +118,7 @@ jobs:
           npm run test:load
         env:
           CI: true
-          APP_NAME: Lazztech.Boilerplate
+          APP_NAME: Closet Mate
           ACCESS_TOKEN_SECRET: SecretKey
           PUSH_NOTIFICATION_ENDPOINT: test
           EMAIL_FROM_ADDRESS: test
