@@ -1,0 +1,12 @@
+{{>navbar}}
+
+<main class="flex-1 w-full px-4 pt-20 pb-28 lg:pb-8">
+  <div
+    id="profile-app"
+    class="mx-auto w-full max-w-6xl"
+    data-profile-config="{{json profileData}}"
+  ></div>
+</main>
+
+{{>dock}}
+<script defer src="/js/profile.js"></script>

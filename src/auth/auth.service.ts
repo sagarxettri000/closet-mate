@@ -1,0 +1,175 @@
+import { EntityManager, EntityRepository } from '@mikro-orm/core';
+import { InjectRepository } from '@mikro-orm/nestjs';
+import {
+  BadRequestException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+  Logger,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { User } from '../dal/entity/user.entity';
+import * as bcrypt from 'bcryptjs';
+import { ChangePasswordDto } from './dto/changePassword.dto';
+import { Payload } from './dto/payload.dto';
+import { EmailService } from '../email/email.service';
+import { PasswordReset } from '../dal/entity/passwordReset.entity';
+import { randomInt } from 'crypto';
+import { ResetPasswordDto } from './dto/resetPassword.dto';
+import Handlebars from 'handlebars';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+
+/** How long a password reset PIN stays valid after it is issued. */
+const PASSWORD_RESET_TTL_MS = 15 * 60 * 1000;
+
+@Injectable()
+export class AuthService {
+  private logger = new Logger(AuthService.name);
+  private readonly passwordResetTemplate: Handlebars.TemplateDelegate;
+
+  constructor(
+    @InjectRepository(User)
+    private readonly userRepository: EntityRepository<User>,
+    private jwtService: JwtService,
+    private readonly em: EntityManager,
+    private emailService: EmailService,
+    @InjectRepository(PasswordReset)
+    private passwordResetRepository: EntityRepository<PasswordReset>,
+  ) {
+    this.passwordResetTemplate = Handlebars.compile(
+      readFileSync(
+        join(__dirname, '..', '..', 'views', 'email', 'password-reset.hbs'),
+        'utf-8',
+      ),
+    );
+  }
+
+  async register(email: string, password: string): Promise<string> {
+    this.logger.debug(this.register.name);
+    const existingUser = await this.userRepository.findOne({ email });
+    if (existingUser) {
+      this.logger.debug(`User already exists with email address: ${email}`);
+      throw new HttpException('Forbidden', HttpStatus.FORBIDDEN);
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 12);
+    const user = this.userRepository.create({
+      email,
+      password: hashedPassword,
+    } as User);
+    await this.em.persistAndFlush(user);
+
+    return this.jwtService.signAsync({
+      userId: user.id,
+      email: user.email,
+      pwf: hashedPassword.slice(-8),
+    } as Payload);
+  }
+
+  async signIn(email: string, password: string): Promise<string> {
+    const user = await this.userRepository.findOneOrFail({ email });
+    const valid = await bcrypt.compare(password, user?.password);
+    if (!valid) {
+      throw new UnauthorizedException();
+    }
+    return this.jwtService.signAsync({
+      userId: user.id,
+      email: user.email,
+      pwf: user.password.slice(-8),
+    } as Payload);
+  }
+
+  public async verifyPwf(payload: Payload) {
+    // Verify password fingerprint, tokens invalidate on password change or if missing
+    const user = await this.userRepository.findOneOrFail({
+      id: payload.userId,
+    });
+    if (user.password.slice(-8) !== payload.pwf) {
+      throw new UnauthorizedException();
+    }
+  }
+
+  public async changePassword(userId: any, details: ChangePasswordDto) {
+    this.logger.debug(this.changePassword.name);
+    const user = await this.userRepository.findOneOrFail({ id: userId });
+
+    if (await bcrypt.compare(details.oldPassword, user.password)) {
+      const newHashedPassword = await bcrypt.hash(details.newPassword, 12);
+      user.password = newHashedPassword;
+      return await this.em.persistAndFlush(user);
+    }
+  }
+
+  public async changeEmail(userId: any, newEmail: string) {
+    const user = await this.userRepository.findOneOrFail({ id: userId });
+    user.email = newEmail;
+    await this.em.persistAndFlush(user);
+  }
+
+  async deleteUser(userId: any) {
+    const user = await this.userRepository.findOneOrFail({ id: userId });
+    await this.em.removeAndFlush(user);
+  }
+
+  public async resetPassword(details: ResetPasswordDto) {
+    this.logger.debug(this.resetPassword.name);
+    // Use findOne, not findOneOrFail, so an unknown email gives the same
+    // "invalid code" error as a wrong PIN and does not reveal the account.
+    const user = await this.userRepository.findOne({
+      email: details.email,
+    });
+
+    if (!user) {
+      throw new BadRequestException('Invalid or expired reset code');
+    }
+
+    // passwordReset can be null at runtime when the user has no reset row
+    const passwordReset = await user.passwordReset?.load();
+
+    if (
+      !passwordReset ||
+      passwordReset.pin !== details.resetCode ||
+      !passwordReset.expiresAt ||
+      passwordReset.expiresAt.getTime() <= Date.now()
+    ) {
+      throw new BadRequestException('Invalid or expired reset code');
+    }
+
+    const hashedPassword = await bcrypt.hash(details.password, 12);
+    user.password = hashedPassword;
+    // Detach and delete the one-time PIN so it cannot be reused
+    user.passwordReset = undefined as any;
+    await this.em.removeAndFlush(passwordReset);
+  }
+
+  async sendPasswordResetEmail(email: string) {
+    this.logger.debug(this.sendPasswordResetEmail.name);
+    const user = await this.userRepository.findOneOrFail({ email });
+    const pin = randomInt(100000, 999999).toString();
+    await this.emailService.sendEmailFromPrimaryAddress({
+      to: user.email!,
+      subject: `Password reset for ${user.email}`,
+      text: `Hello, ${user.email}, please paste in the follow to reset your password: ${pin}`,
+      html: this.passwordResetTemplate({ email: user.email, pin }),
+    });
+
+    const expiresAt = new Date(Date.now() + PASSWORD_RESET_TTL_MS);
+    const existing = await user.passwordReset?.load();
+    if (existing) {
+      // Replace any earlier PIN so only the newest one is valid
+      existing.pin = pin;
+      existing.expiresAt = expiresAt;
+      await this.em.flush();
+      return;
+    }
+
+    const passwordReset = this.passwordResetRepository.create({
+      pin,
+      expiresAt,
+      user,
+    });
+    await this.em.persistAndFlush(passwordReset);
+  }
+}

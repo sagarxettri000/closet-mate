@@ -1,0 +1,16 @@
+{{>navbar}}
+
+<main class="discover-shell flex-1 px-4 pt-20 pb-28 lg:pb-8">
+  <div
+    id="discover-app"
+    class="mx-auto w-full max-w-5xl"
+    data-discover-config="{{json discoverData}}"
+  ></div>
+</main>
+
+<footer class="page-footer hidden lg:block">
+  <div class="max-w-4xl mx-auto">{{t 'lang.FOOTER_DISCOVER'}}</div>
+</footer>
+
+{{>dock}}
+<script defer src="/js/discover.js"></script>

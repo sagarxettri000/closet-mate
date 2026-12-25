@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" role="img" aria-label="Closet Mate">
+  <rect width="512" height="512" rx="116" fill="#4338CA" />
+  <g transform="translate(52 109) scale(8)" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(0.6 -3.05) scale(1.7)">
+      <path
+        stroke-width="1.5"
+        d="M10 6.40476C10 5.35279 10.8954 4.5 12 4.5C13.1046 4.5 14 5.35279 14 6.40476C14 7.12453 13.5808 7.75106 12.9623 8.07498C12.473 8.33119 12 8.75724 12 9.30952V11.5"
+      />
+    </g>
+    <path
+      stroke-width="2.4"
+      d="M21 16.5L6.2 29.6C5 30.6 5.7 32.4 7.3 32.4H34.7C36.3 32.4 37 30.6 35.8 29.6Z"
+    />
+    <path stroke-width="2.2" d="M19.3 26.1A3.4 3.4 0 1 0 19.3 30.5" />
+    <path stroke-width="2.1" d="M22.4 31V25.6L26 29.4L29.6 25.6V31" />
+  </g>
+</svg>
