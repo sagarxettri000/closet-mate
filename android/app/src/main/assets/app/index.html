@@ -45,6 +45,7 @@ img { display: block; }
   max-width: 560px;
   margin: 0 auto;
   min-height: 100vh;
+  min-height: 100dvh;
   padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
 }
 
@@ -75,8 +76,8 @@ img { display: block; }
 .logo-badge.big { width: 64px; height: 64px; border-radius: 18px; margin: 0 auto; }
 .logo-badge.big svg { width: 46px; height: 46px; }
 .brand-text { flex: 1; min-width: 0; }
-.brand-name { font-size: 17px; font-weight: 800; letter-spacing: -0.2px; line-height: 1.2; }
-.brand-sub { font-size: 11px; color: var(--muted); }
+.brand-name { font-size: 17px; font-weight: 800; letter-spacing: -0.2px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .offline-pill {
   font-size: 11px;
   font-weight: 700;
@@ -357,6 +358,7 @@ img { display: block; }
 .btn.tiny { width: auto; padding: 9px 14px; font-size: 13px; border-radius: 12px; }
 .text-btn { border: none; background: transparent; padding: 8px 4px; font-size: 15px; font-weight: 600; color: var(--muted); }
 .text-btn.primary { color: var(--indigo); font-weight: 800; }
+.btn:disabled, .text-btn:disabled { opacity: 0.5; }
 
 /* Bottom navigation */
 .bottom-nav {
@@ -388,6 +390,10 @@ img { display: block; }
 /* Modals */
 .modal-backdrop {
   position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   inset: 0;
   z-index: 60;
   background: rgba(17, 24, 39, 0.55);
@@ -403,6 +409,7 @@ img { display: block; }
   width: 100%;
   max-width: 560px;
   max-height: 94vh;
+  max-height: 94dvh;
   background: #fff;
   border-radius: 22px 22px 0 0;
   display: flex;
@@ -465,7 +472,7 @@ img { display: block; }
   cursor: pointer;
   color: var(--indigo);
 }
-.photo-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo-box img { position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .photo-placeholder { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
 .photo-placeholder svg { width: 34px; height: 34px; }
 .photo-edit-chip {
@@ -545,6 +552,17 @@ img { display: block; }
 .confirm-box p { margin: 0 0 18px; font-size: 14px; color: var(--muted); }
 .confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .confirm-actions .btn { padding: 11px 12px; font-size: 14px; }
+
+/* Blocks accidental taps right after a modal closes */
+.tap-shield {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 70;
+  background: transparent;
+}
 
 /* Toast */
 .toast {
@@ -663,7 +681,7 @@ img { display: block; }
         <p class="section-hint">Items, photos, outfits and categories stay in this app on this phone. Nothing is sent to a server.</p>
         <button type="button" class="btn small danger" onclick="askDeleteAllData()">Delete all data</button>
       </div>
-      <p class="about">Closet Mate for Android · Version 0.6.2<br>Created by Sagar Katwal</p>
+      <p class="about">Closet Mate for Android · Version 0.6.3<br>Created by Sagar Katwal</p>
     </section>
   </main>
 
@@ -697,7 +715,7 @@ img { display: block; }
     <div class="modal-header">
       <button type="button" class="text-btn" onclick="closeItemModal()">Cancel</button>
       <h2 id="item-modal-title">Add item</h2>
-      <button type="submit" form="item-form" class="text-btn primary">Save</button>
+      <button type="submit" form="item-form" class="text-btn primary" id="item-save-btn">Save</button>
     </div>
     <form id="item-form" class="modal-body" onsubmit="saveItem(event)">
       <input type="hidden" id="item-id">
@@ -739,7 +757,7 @@ img { display: block; }
     <div class="modal-header">
       <button type="button" class="text-btn" onclick="closeOutfitModal()">Cancel</button>
       <h2 id="outfit-modal-title">New outfit</h2>
-      <button type="submit" form="outfit-form" class="text-btn primary">Save</button>
+      <button type="submit" form="outfit-form" class="text-btn primary" id="outfit-save-btn">Save</button>
     </div>
     <form id="outfit-form" class="modal-body" onsubmit="saveOutfit(event)">
       <label class="field">Outfit name *
@@ -769,6 +787,7 @@ img { display: block; }
   </div>
 </div>
 
+<div id="tap-shield" class="tap-shield hidden"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -791,6 +810,13 @@ img { display: block; }
   var selectedOutfitItems = new Set();
   var confirmAction = null;
   var toastTimer = null;
+  var shieldTimer = null;
+  var photoRequest = 0;
+  var photoJob = null;
+  var photoSession = 0;
+  var savingItem = false;
+  var savingOutfit = false;
+  var lastWearAt = {};
 
   var HANGER_SVG = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
     + '<path d="M24 18v-3a4 4 0 1 1 4 4"/><path d="M24 18 6.5 32.5A2 2 0 0 0 7.8 36h32.4a2 2 0 0 0 1.3-3.5z"/></svg>';
@@ -874,7 +900,23 @@ img { display: block; }
     }
     return '<div class="' + cls + ' no-photo">' + HANGER_SVG + '</div>';
   }
+  function hideShield() {
+    var shield = document.getElementById('tap-shield');
+    if (shield) shield.classList.add('hidden');
+    if (shieldTimer) { clearTimeout(shieldTimer); shieldTimer = null; }
+  }
+  function blockTapsBriefly() {
+    var shield = document.getElementById('tap-shield');
+    if (!shield) return;
+    shield.classList.remove('hidden');
+    if (shieldTimer) clearTimeout(shieldTimer);
+    shieldTimer = setTimeout(function () {
+      shield.classList.add('hidden');
+      shieldTimer = null;
+    }, 320);
+  }
   function openBackdrop(id) {
+    hideShield();
     document.getElementById(id).classList.add('open');
     document.body.classList.add('modal-open');
   }
@@ -882,6 +924,7 @@ img { display: block; }
     document.getElementById(id).classList.remove('open');
     if (!document.querySelector('.modal-backdrop.open')) {
       document.body.classList.remove('modal-open');
+      blockTapsBriefly();
     }
   }
   function itemById(id) {
@@ -923,6 +966,9 @@ img { display: block; }
       if (items[i].category && allCategories.indexOf(items[i].category) === -1) {
         allCategories.push(items[i].category);
       }
+    }
+    if (categoryFilter !== 'All' && allCategories.indexOf(categoryFilter) === -1) {
+      categoryFilter = 'All';
     }
     var chipHtml = '<button type="button" class="chip ' + (categoryFilter === 'All' ? 'active' : '') + '" onclick="setFilter(\'All\')">All</button>';
     for (var c = 0; c < allCategories.length; c += 1) {
@@ -991,6 +1037,11 @@ img { display: block; }
   function renderPhotoBox() {
     var box = document.getElementById('photo-box');
     var removeBtn = document.getElementById('remove-photo-btn');
+    if (photoJob && photoJob.session === photoSession) {
+      box.innerHTML = '<span class="photo-placeholder">' + IMAGE_SVG + '<span>Processing photo...</span></span>';
+      removeBtn.classList.add('hidden');
+      return;
+    }
     if (pendingPhoto) {
       box.innerHTML = '<img src="' + esc(pendingPhoto) + '" alt="Item photo">'
         + '<span class="photo-edit-chip">Tap to change photo</span>';
@@ -1004,6 +1055,8 @@ img { display: block; }
   window.openItemModal = function (id) {
     var editing = id ? itemById(id) : null;
     editingItemId = editing ? editing.id : null;
+    photoSession += 1;
+    photoJob = null;
     document.getElementById('item-form').reset();
     document.getElementById('item-id').value = editing ? editing.id : '';
     document.getElementById('item-modal-title').textContent = editing ? 'Edit item' : 'Add item';
@@ -1032,6 +1085,8 @@ img { display: block; }
     closeBackdrop('item-modal');
     editingItemId = null;
     pendingPhoto = null;
+    photoSession += 1;
+    photoJob = null;
   };
 
   window.removePhoto = function () {
@@ -1085,52 +1140,86 @@ img { display: block; }
       input.value = '';
       return;
     }
-    compressImage(file).then(function (dataUrl) {
-      pendingPhoto = dataUrl;
-      renderPhotoBox();
-      showToast('Photo added.');
+    photoRequest += 1;
+    var request = photoRequest;
+    var session = photoSession;
+    var job = { session: session, request: request };
+    photoJob = job;
+    renderPhotoBox();
+    job.promise = compressImage(file).then(function (dataUrl) {
+      if (session === photoSession && request === photoRequest) {
+        pendingPhoto = dataUrl;
+        showToast('Photo added.');
+      }
     }).catch(function (err) {
-      console.error(err);
-      showToast('Could not read that photo.');
+      if (session === photoSession && request === photoRequest) {
+        console.error(err);
+        showToast('Could not read that photo.');
+      }
     }).then(function () {
+      if (photoJob === job) photoJob = null;
+      if (session === photoSession) renderPhotoBox();
       input.value = '';
     });
   };
 
   window.saveItem = function (event) {
     event.preventDefault();
+    if (savingItem) return;
     var name = document.getElementById('item-name').value.trim();
     if (!name) {
       showToast('Enter a name for this item.');
       return;
     }
-    var existing = editingItemId ? itemById(editingItemId) : null;
-    var now = Date.now();
-    var item = {
-      id: existing ? existing.id : uid(),
-      name: name,
-      category: document.getElementById('item-category').value || categories[0],
-      color: document.getElementById('item-color').value.trim(),
-      brand: document.getElementById('item-brand').value.trim(),
-      size: document.getElementById('item-size').value.trim(),
-      notes: document.getElementById('item-notes').value.trim(),
-      photo: pendingPhoto || null,
-      createdAt: existing ? existing.createdAt : now,
-      updatedAt: now
+    savingItem = true;
+    var saveSession = photoSession;
+    var saveBtn = document.getElementById('item-save-btn');
+    saveBtn.disabled = true;
+    var finish = function () {
+      savingItem = false;
+      saveBtn.disabled = false;
     };
-    putRecord('items', item).then(function () {
-      if (existing) {
-        items = items.map(function (entry) { return entry.id === item.id ? item : entry; });
-      } else {
-        items.unshift(item);
+    var waiting = (photoJob && photoJob.session === photoSession && photoJob.promise)
+      ? photoJob.promise : Promise.resolve();
+    waiting.then(function () {
+      // The user closed the form while the photo was still processing.
+      if (saveSession !== photoSession) return;
+      var existing = editingItemId ? itemById(editingItemId) : null;
+      var now = Date.now();
+      var item = {
+        id: existing ? existing.id : uid(),
+        name: document.getElementById('item-name').value.trim(),
+        category: document.getElementById('item-category').value || categories[0],
+        color: document.getElementById('item-color').value.trim(),
+        brand: document.getElementById('item-brand').value.trim(),
+        size: document.getElementById('item-size').value.trim(),
+        notes: document.getElementById('item-notes').value.trim(),
+        photo: pendingPhoto || null,
+        createdAt: existing ? existing.createdAt : now,
+        updatedAt: now
+      };
+      if (!item.name) {
+        showToast('Enter a name for this item.');
+        return;
       }
-      closeItemModal();
-      renderAll();
-      showToast(existing ? 'Item updated.' : 'Item added to your wardrobe.');
+      return putRecord('items', item).then(function () {
+        if (existing) {
+          items = items.map(function (entry) { return entry.id === item.id ? item : entry; });
+        } else {
+          items.unshift(item);
+          categoryFilter = 'All';
+          searchQuery = '';
+          var searchInput = document.getElementById('wardrobe-search');
+          if (searchInput) searchInput.value = '';
+        }
+        closeItemModal();
+        renderAll();
+        showToast(existing ? 'Item updated.' : 'Item added to your wardrobe.');
+      });
     }).catch(function (err) {
       console.error(err);
       showToast('Could not save the item.');
-    });
+    }).then(finish, finish);
   };
 
   /* ---------- Delete item ---------- */
@@ -1262,6 +1351,7 @@ img { display: block; }
 
   window.saveOutfit = function (event) {
     event.preventDefault();
+    if (savingOutfit) return;
     var name = document.getElementById('outfit-name').value.trim();
     if (!name) {
       showToast('Enter a name for this outfit.');
@@ -1271,11 +1361,18 @@ img { display: block; }
       showToast('Pick at least one item for this outfit.');
       return;
     }
+    savingOutfit = true;
+    var saveBtn = document.getElementById('outfit-save-btn');
+    saveBtn.disabled = true;
+    var finish = function () {
+      savingOutfit = false;
+      saveBtn.disabled = false;
+    };
     var existing = editingOutfitId ? outfitById(editingOutfitId) : null;
     var now = Date.now();
     var outfit = {
       id: existing ? existing.id : uid(),
-      name: name,
+      name: document.getElementById('outfit-name').value.trim(),
       itemIds: Array.from(selectedOutfitItems),
       createdAt: existing ? existing.createdAt : now,
       updatedAt: now,
@@ -1294,7 +1391,7 @@ img { display: block; }
     }).catch(function (err) {
       console.error(err);
       showToast('Could not save the outfit.');
-    });
+    }).then(finish, finish);
   };
 
   window.askDeleteOutfit = function () {
@@ -1324,14 +1421,18 @@ img { display: block; }
   window.wearOutfit = function (id) {
     var outfit = outfitById(id);
     if (!outfit) return;
+    var now = Date.now();
+    if (lastWearAt[id] && now - lastWearAt[id] < 700) return;
+    lastWearAt[id] = now;
     outfit.wornCount = (outfit.wornCount || 0) + 1;
-    outfit.lastWorn = Date.now();
-    outfit.updatedAt = Date.now();
+    outfit.lastWorn = now;
+    outfit.updatedAt = now;
     putRecord('outfits', outfit).then(function () {
       renderOutfits();
       renderProfile();
       showToast('Marked as worn today.');
     }).catch(function (err) {
+      lastWearAt[id] = 0;
       console.error(err);
       showToast('Could not update the outfit.');
     });
@@ -1442,10 +1543,15 @@ img { display: block; }
     document.getElementById('confirm-message').textContent = message;
     var ok = document.getElementById('confirm-ok');
     ok.textContent = okLabel;
+    ok.disabled = false;
     confirmAction = action;
     ok.onclick = function () {
+      if (ok.disabled) return;
       var fn = confirmAction;
-      if (fn) fn();
+      if (!fn) return;
+      confirmAction = null;
+      ok.disabled = true;
+      fn();
     };
     openBackdrop('confirm-modal');
   }
