@@ -73,3 +73,13 @@ node_modules/
 
 # Load test results
 /scripts/results/
+
+# Desktop and Android builds
+/desktop-stage/
+/desktop/node_modules/
+/desktop/dist-win/
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/local.properties
+*.keystore

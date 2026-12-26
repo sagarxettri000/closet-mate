@@ -1,0 +1,75 @@
+{
+  "name": "closet-mate-desktop",
+  "version": "0.6.1",
+  "description": "Closet Mate desktop app for Windows",
+  "author": "Sagar Katwal",
+  "license": "AGPL-3.0",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.closetmate.desktop",
+    "productName": "Closet Mate",
+    "asar": true,
+    "files": [
+      "main.cjs",
+      "build/icon.ico",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist-win",
+      "buildResources": "build"
+    },
+    "extraResources": [
+      {
+        "from": "../desktop-stage/server",
+        "to": "server"
+      },
+      {
+        "from": "../desktop-stage/deps",
+        "to": "server/node_modules"
+      },
+      {
+        "from": "../desktop-stage/node",
+        "to": "node"
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "Closet-Mate-Setup-${version}.${ext}",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Closet Mate",
+      "uninstallDisplayName": "Closet Mate"
+    },
+    "portable": {
+      "artifactName": "Closet-Mate-Portable-${version}.${ext}"
+    }
+  }
+}

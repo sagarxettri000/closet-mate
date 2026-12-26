@@ -10,6 +10,20 @@ Created by **Sagar Katwal**.
 
 ---
 
+## Download apps
+
+Get the latest builds from [GitHub Releases](https://github.com/sagarxettri000/closet-mate/releases/latest):
+
+- **Windows installer:** [`Closet-Mate-Setup-0.6.1.exe`](https://github.com/sagarxettri000/closet-mate/releases/download/v0.6.1/Closet-Mate-Setup-0.6.1.exe)
+- **Windows portable:** [`Closet-Mate-Portable-0.6.1.exe`](https://github.com/sagarxettri000/closet-mate/releases/download/v0.6.1/Closet-Mate-Portable-0.6.1.exe) (no install needed)
+- **Android APK:** [`Closet-Mate-Android-0.6.1.apk`](https://github.com/sagarxettri000/closet-mate/releases/download/v0.6.1/Closet-Mate-Android-0.6.1.apk)
+
+**Windows app:** Runs the full Closet Mate server on your PC and opens it in its own window. Data is stored in `%APPDATA%/Closet Mate/data`. The local server listens on port `3737` (or the next free port if that one is busy). Windows SmartScreen may warn because the build is not code-signed. Choose "More info" then "Run anyway".
+
+**Android app:** Connects to a Closet Mate server. Start Closet Mate on your PC (use the Windows app or Docker), connect your phone to the same Wi-Fi, then enter your PC address in the app, for example `http://192.168.1.20:3737`. On first run, allow Closet Mate through Windows Firewall for private networks. The APK is debug-signed for direct install; allow installation from unknown sources on your phone.
+
+---
+
 ## Significant News
 
 **`v0.6.0` Weather Forcasting - October 5, 2026**
