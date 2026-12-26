@@ -14,13 +14,13 @@ Created by **Sagar Katwal**.
 
 Get the latest builds from [GitHub Releases](https://github.com/sagarxettri000/closet-mate/releases/latest):
 
-- **Windows installer:** [`Closet-Mate-Setup-0.6.1.exe`](https://github.com/sagarxettri000/closet-mate/releases/download/v0.6.1/Closet-Mate-Setup-0.6.1.exe)
-- **Windows portable:** [`Closet-Mate-Portable-0.6.1.exe`](https://github.com/sagarxettri000/closet-mate/releases/download/v0.6.1/Closet-Mate-Portable-0.6.1.exe) (no install needed)
-- **Android APK:** [`Closet-Mate-Android-0.6.1.apk`](https://github.com/sagarxettri000/closet-mate/releases/download/v0.6.1/Closet-Mate-Android-0.6.1.apk)
+- **Windows installer:** [`Closet-Mate-Setup-0.6.2.exe`](https://github.com/sagarxettri000/closet-mate/releases/download/v0.6.2/Closet-Mate-Setup-0.6.2.exe)
+- **Windows portable:** [`Closet-Mate-Portable-0.6.2.exe`](https://github.com/sagarxettri000/closet-mate/releases/download/v0.6.2/Closet-Mate-Portable-0.6.2.exe) (no install needed)
+- **Android APK:** [`Closet-Mate-Android-0.6.2.apk`](https://github.com/sagarxettri000/closet-mate/releases/download/v0.6.2/Closet-Mate-Android-0.6.2.apk)
 
 **Windows app:** Runs the full Closet Mate server on your PC and opens it in its own window. Data is stored in `%APPDATA%/Closet Mate/data`. The local server listens on port `3737` (or the next free port if that one is busy). Windows SmartScreen may warn because the build is not code-signed. Choose "More info" then "Run anyway".
 
-**Android app:** Connects to a Closet Mate server. Start Closet Mate on your PC (use the Windows app or Docker), connect your phone to the same Wi-Fi, then enter your PC address in the app, for example `http://192.168.1.20:3737`. On first run, allow Closet Mate through Windows Firewall for private networks. The APK is debug-signed for direct install; allow installation from unknown sources on your phone.
+**Android app (offline, standalone):** Works on its own on your phone. No PC, server, account, or internet connection is needed. Save clothes with photos, create outfits, mark outfits as worn, and add your own categories. All data stays on your phone. The APK is debug-signed for direct install; allow installation from unknown sources on your phone. If you installed the older v0.6.1 Android app, uninstall it first because the signing key changed.
 
 ---
 
@@ -39,6 +39,8 @@ To share your wardrobe, navigate to your profile (either through the hamburger m
 Or from the same wardrobe sharing page, if you would like grant someone else permissions to manage your wardrobe then select the permission drop down and choose "Can edit", copy the invite link, and send it to your stylist friends.
 
 #### Release
+
+- `v0.6.2 - December 26, 2026`: Offline standalone Android app with wardrobe data stored on the phone, plus updated Windows desktop builds
 
 - `v0.6.1 - December 20, 2026`: Fixed untranslated garment colors, expanded Danish translations, and CI runner pin
 - `v0.6.0 - October 5, 2026`: Weather forecast info for outfit scheduling, Danish language support, and bug fixes

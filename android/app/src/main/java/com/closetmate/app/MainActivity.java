@@ -2,298 +2,91 @@ package com.closetmate.app;
 
 import android.app.Activity;
 import android.content.ClipData;
-import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.graphics.Color;
-import android.content.res.ColorStateList;
-import android.graphics.Typeface;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
-import android.text.InputType;
 import android.text.TextUtils;
-import android.util.TypedValue;
-import android.view.Gravity;
-import android.view.View;
 import android.view.ViewGroup;
-import android.webkit.CookieManager;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
-import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Button;
-import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.ScrollView;
-import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Offline Closet Mate app. The full wardrobe UI is bundled in assets/app/index.html.
+ * All data (items, photos, outfits, categories) is stored on the phone in IndexedDB.
+ * No server, PC, account or internet connection is needed.
+ */
 public class MainActivity extends Activity {
     private static final int REQ_FILE = 1001;
-    private static final String PREFS = "closetmate";
-    private static final String KEY_SERVER = "server_url";
+    private static final String APP_HOST = "appassets.androidplatform.net";
+    private static final String APP_URL = "https://" + APP_HOST + "/index.html";
 
-    private SharedPreferences prefs;
-    private FrameLayout root;
     private WebView webView;
-    private LinearLayout errorView;
-    private TextView errorText;
-    private LinearLayout setupView;
-    private EditText urlInput;
-    private TextView setupError;
     private ValueCallback<Uri[]> filePathCallback;
-    private String serverUrl;
 
     @Override
+    @SuppressWarnings("deprecation")
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        root = new FrameLayout(this);
+
+        FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.WHITE);
         setContentView(root);
-        serverUrl = prefs.getString(KEY_SERVER, null);
-        if (TextUtils.isEmpty(serverUrl)) {
-            showSetup();
-        } else {
-            showBrowser(serverUrl);
-        }
-    }
 
-    private int dp(int value) {
-        return Math.round(
-            TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP,
-                value,
-                getResources().getDisplayMetrics()
-            )
-        );
-    }
-
-    private TextView textView(String text, float sizeSp, int color, boolean bold) {
-        TextView view = new TextView(this);
-        view.setText(text);
-        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp);
-        view.setTextColor(color);
-        if (bold) {
-            view.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        }
-        return view;
-    }
-
-    private void showSetup() {
-        root.removeAllViews();
-        setupView = new LinearLayout(this);
-        setupView.setOrientation(LinearLayout.VERTICAL);
-        setupView.setGravity(Gravity.CENTER_HORIZONTAL);
-        setupView.setPadding(dp(28), dp(40), dp(28), dp(32));
-
-        ScrollView scroll = new ScrollView(this);
-        scroll.setFillViewport(true);
-        scroll.setBackgroundColor(Color.WHITE);
-        scroll.addView(setupView);
-        root.addView(scroll);
-
-        ImageView icon = new ImageView(this);
-        icon.setImageResource(R.mipmap.ic_launcher);
-        int iconSize = dp(92);
-        setupView.addView(icon, new LinearLayout.LayoutParams(iconSize, iconSize));
-
-        TextView title = textView("Closet Mate", 28, Color.parseColor("#0A84FF"), true);
-        title.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        );
-        titleParams.topMargin = dp(14);
-        setupView.addView(title, titleParams);
-
-        TextView subtitle = textView(
-            "Your wardrobe, in your pocket.",
-            15,
-            Color.parseColor("#4B5563"),
-            false
-        );
-        subtitle.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams subtitleParams = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        );
-        subtitleParams.topMargin = dp(4);
-        subtitleParams.bottomMargin = dp(22);
-        setupView.addView(subtitle, subtitleParams);
-
-        TextView help = textView(
-            "Start Closet Mate on your PC or server, then enter its address here.\n\n"
-                + "On the same Wi-Fi, open the Windows app and use your PC address with port 3737, for example:\n"
-                + "http://192.168.1.20:3737\n\n"
-                + "In the Android emulator use:\nhttp://10.0.2.2:3737\n\n"
-                + "On Windows, allow Closet Mate through the firewall for private networks so your phone can connect.",
-            13.5f,
-            Color.parseColor("#6B7280"),
-            false
-        );
-        help.setLineSpacing(dp(2), 1f);
-        LinearLayout.LayoutParams helpParams = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        );
-        helpParams.bottomMargin = dp(18);
-        setupView.addView(help, helpParams);
-
-        urlInput = new EditText(this);
-        urlInput.setHint("http://192.168.1.20:3737");
-        urlInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        urlInput.setSingleLine(true);
-        urlInput.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        if (!TextUtils.isEmpty(serverUrl)) {
-            urlInput.setText(serverUrl);
-        }
-        setupView.addView(
-            urlInput,
-            new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        );
-
-        setupError = textView("", 13, Color.parseColor("#DC2626"), false);
-        LinearLayout.LayoutParams errorParams = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        );
-        errorParams.topMargin = dp(8);
-        setupView.addView(setupError, errorParams);
-
-        Button connect = new Button(this);
-        connect.setText("Connect");
-        connect.setAllCaps(false);
-        connect.setTextColor(Color.WHITE);
-        connect.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        connect.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#0A84FF")));
-        LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            dp(50)
-        );
-        buttonParams.topMargin = dp(18);
-        setupView.addView(connect, buttonParams);
-        connect.setOnClickListener(view -> onConnectClicked());
-    }
-
-    private void onConnectClicked() {
-        String raw = urlInput.getText().toString().trim();
-        String normalized = normalizeServerUrl(raw);
-        if (normalized == null) {
-            setupError.setText("Enter a valid server address, for example http://192.168.1.20:3737");
-            return;
-        }
-        setupError.setText("");
-        serverUrl = normalized;
-        prefs.edit().putString(KEY_SERVER, normalized).apply();
-        showBrowser(normalized);
-    }
-
-    private String normalizeServerUrl(String raw) {
-        if (TextUtils.isEmpty(raw)) {
-            return null;
-        }
-        String candidate = raw;
-        if (!candidate.startsWith("http://") && !candidate.startsWith("https://")) {
-            candidate = "http://" + candidate;
-        }
-        while (candidate.endsWith("/")) {
-            candidate = candidate.substring(0, candidate.length() - 1);
-        }
-        Uri uri = Uri.parse(candidate);
-        String scheme = uri.getScheme();
-        if (scheme == null
-                || (!scheme.equals("http") && !scheme.equals("https"))
-                || TextUtils.isEmpty(uri.getHost())) {
-            return null;
-        }
-        return candidate;
-    }
-
-    private void initWebView() {
-        if (webView != null) {
-            return;
-        }
         webView = new WebView(this);
         webView.setBackgroundColor(Color.WHITE);
+        root.addView(webView, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(true);
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
-        settings.setAllowFileAccess(true);
-        settings.setAllowContentAccess(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
-        settings.setUserAgentString(settings.getUserAgentString() + " ClosetMateAndroid/0.6.1");
-
-        CookieManager cookies = CookieManager.getInstance();
-        cookies.setAcceptCookie(true);
-        cookies.setAcceptThirdPartyCookies(webView, true);
+        settings.setUserAgentString(settings.getUserAgentString() + " ClosetMateAndroid/0.6.2");
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            settings.setForceDark(WebSettings.FORCE_DARK_OFF);
+        }
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                if (uri != null && APP_HOST.equalsIgnoreCase(uri.getHost())) {
+                    return serveAsset(uri);
+                }
+                return super.shouldInterceptRequest(view, request);
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri target = request.getUrl();
-                if (target == null) {
+                if (target != null && APP_HOST.equalsIgnoreCase(target.getHost())) {
                     return false;
                 }
-                String scheme = target.getScheme();
-                if ("http".equals(scheme) || "https".equals(scheme)) {
-                    String allowedHost = Uri.parse(serverUrl).getHost();
-                    String targetHost = target.getHost();
-                    if (allowedHost != null && allowedHost.equalsIgnoreCase(targetHost)) {
-                        return false;
-                    }
-                    openExternal(target);
-                    return true;
-                }
-                openExternal(target);
+                // The app works offline. Do not open other websites inside it.
                 return true;
-            }
-
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                if (errorView != null) {
-                    errorView.setVisibility(View.GONE);
-                }
-                if (webView != null) {
-                    webView.setVisibility(View.VISIBLE);
-                }
-            }
-
-            @Override
-            public void onReceivedError(
-                    WebView view,
-                    WebResourceRequest request,
-                    WebResourceError error
-            ) {
-                if (request.isForMainFrame()) {
-                    showWebError("Can't reach your Closet Mate server at " + serverUrl
-                        + "\n\nCheck that the server is running and that your phone is on the same network."
-                        + (error.getDescription() != null ? "\n\n" + error.getDescription() : ""));
-                }
-            }
-
-            @Override
-            @SuppressWarnings("deprecation")
-            public void onReceivedError(
-                    WebView view,
-                    int errorCode,
-                    String description,
-                    String failingUrl
-            ) {
-                showWebError("Can't reach your Closet Mate server at " + serverUrl
-                    + "\n\n" + description);
             }
         });
 
@@ -324,124 +117,85 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+
+        webView.loadUrl(APP_URL);
     }
 
-    private void showBrowser(String url) {
-        initWebView();
-        setupView = null;
-        root.removeAllViews();
-
-        LinearLayout shell = new LinearLayout(this);
-        shell.setOrientation(LinearLayout.VERTICAL);
-        shell.setBackgroundColor(Color.WHITE);
-
-        LinearLayout topBar = new LinearLayout(this);
-        topBar.setOrientation(LinearLayout.HORIZONTAL);
-        topBar.setGravity(Gravity.CENTER_VERTICAL);
-        topBar.setBackgroundColor(Color.WHITE);
-        topBar.setPadding(dp(14), 0, dp(6), 0);
-
-        TextView brand = textView("Closet Mate", 17, Color.parseColor("#0A84FF"), true);
-        topBar.addView(brand, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        Button serverButton = new Button(this);
-        serverButton.setText("Server");
-        serverButton.setAllCaps(false);
-        serverButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        serverButton.setTextColor(Color.parseColor("#0A84FF"));
-        serverButton.setBackgroundColor(Color.TRANSPARENT);
-        serverButton.setOnClickListener(view -> showSetup());
-        topBar.addView(serverButton, new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            dp(40)
-        ));
-        shell.addView(topBar, new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            dp(48)
-        ));
-
-        View divider = new View(this);
-        divider.setBackgroundColor(Color.parseColor("#E5E7EB"));
-        shell.addView(divider, new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            1
-        ));
-
-        FrameLayout content = new FrameLayout(this);
-        if (webView.getParent() instanceof ViewGroup) {
-            ((ViewGroup) webView.getParent()).removeView(webView);
+    private WebResourceResponse serveAsset(Uri uri) {
+        String path = uri.getPath();
+        if (TextUtils.isEmpty(path) || "/".equals(path)) {
+            path = "/index.html";
         }
-        content.addView(webView, new FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT
-        ));
-
-        errorView = new LinearLayout(this);
-        errorView.setOrientation(LinearLayout.VERTICAL);
-        errorView.setGravity(Gravity.CENTER);
-        errorView.setPadding(dp(28), dp(28), dp(28), dp(28));
-        errorView.setBackgroundColor(Color.WHITE);
-        errorText = textView("", 15, Color.parseColor("#4B5563"), false);
-        errorText.setGravity(Gravity.CENTER);
-        errorView.addView(errorText, new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        ));
-        Button retry = new Button(this);
-        retry.setText("Try again");
-        retry.setAllCaps(false);
-        retry.setTextColor(Color.WHITE);
-        retry.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#0A84FF")));
-        LinearLayout.LayoutParams retryParams = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            dp(44)
-        );
-        retryParams.topMargin = dp(16);
-        errorView.addView(retry, retryParams);
-        retry.setOnClickListener(view -> {
-            errorView.setVisibility(View.GONE);
-            if (webView != null) {
-                webView.setVisibility(View.VISIBLE);
-                webView.loadUrl(webView.getUrl() != null ? webView.getUrl() : serverUrl);
-            }
-        });
-        errorView.setVisibility(View.GONE);
-        content.addView(errorView, new FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT
-        ));
-
-        shell.addView(content, new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            0,
-            1f
-        ));
-        root.addView(shell, new FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT
-        ));
-
-        webView.setVisibility(View.VISIBLE);
-        webView.loadUrl(url);
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Cache-Control", "no-cache");
+        if (path.contains("..")) {
+            return textResponse("Not found", 404, "Not Found", headers);
+        }
+        String assetPath = "app" + path;
+        try {
+            InputStream stream = getAssets().open(assetPath);
+            String mime = mimeFor(assetPath);
+            String encoding = isTextMime(mime) ? "utf-8" : null;
+            return new WebResourceResponse(mime, encoding, 200, "OK", headers, stream);
+        } catch (IOException exception) {
+            return textResponse("Not found", 404, "Not Found", headers);
+        }
     }
 
-    private void showWebError(String message) {
-        if (errorView == null || errorText == null) {
+    private WebResourceResponse textResponse(
+            String body,
+            int statusCode,
+            String reason,
+            Map<String, String> headers
+    ) {
+        return new WebResourceResponse(
+            "text/plain",
+            "utf-8",
+            statusCode,
+            reason,
+            headers,
+            new ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8))
+        );
+    }
+
+    private boolean isTextMime(String mime) {
+        return mime.startsWith("text/")
+            || mime.equals("application/javascript")
+            || mime.equals("application/json")
+            || mime.equals("image/svg+xml");
+    }
+
+    private String mimeFor(String path) {
+        String lower = path.toLowerCase();
+        if (lower.endsWith(".html") || lower.endsWith(".htm")) return "text/html";
+        if (lower.endsWith(".js")) return "application/javascript";
+        if (lower.endsWith(".css")) return "text/css";
+        if (lower.endsWith(".svg")) return "image/svg+xml";
+        if (lower.endsWith(".png")) return "image/png";
+        if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+        if (lower.endsWith(".webp")) return "image/webp";
+        if (lower.endsWith(".json")) return "application/json";
+        return "application/octet-stream";
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        if (webView == null) {
+            super.onBackPressed();
             return;
         }
-        errorText.setText(message);
-        if (webView != null) {
-            webView.setVisibility(View.GONE);
-        }
-        errorView.setVisibility(View.VISIBLE);
-    }
-
-    private void openExternal(Uri uri) {
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, uri));
-        } catch (Exception ignored) {
-            // No app can open this link.
-        }
+        webView.evaluateJavascript(
+            "(function(){ return window.onAndroidBack ? window.onAndroidBack() : 'exit'; })()",
+            new ValueCallback<String>() {
+                @Override
+                public void onReceiveValue(String value) {
+                    if (value == null || value.contains("exit")) {
+                        finish();
+                    }
+                }
+            }
+        );
     }
 
     @Override
@@ -470,30 +224,11 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    @SuppressWarnings("deprecation")
-    public void onBackPressed() {
-        if (setupView != null && setupView.getParent() != null) {
-            if (!TextUtils.isEmpty(serverUrl)) {
-                showBrowser(serverUrl);
-            } else {
-                super.onBackPressed();
-            }
-            return;
-        }
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-        } else {
-            super.onBackPressed();
-        }
-    }
-
-    @Override
     protected void onPause() {
         super.onPause();
         if (webView != null) {
             webView.onPause();
         }
-        CookieManager.getInstance().flush();
     }
 
     @Override
