@@ -487,19 +487,9 @@ img { display: block; }
   animation: spin 0.8s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
-.photo-edit-chip {
-  position: absolute;
-  left: 50%;
-  bottom: 10px;
-  transform: translateX(-50%);
-  background: rgba(17, 24, 39, 0.72);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 5px 11px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
+.photo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.photo-action { width: 100%; padding: 10px 8px; }
+.photo-action svg { width: 18px; height: 18px; flex-shrink: 0; }
 .photo-remove {
   position: absolute;
   top: 10px;
@@ -703,7 +693,7 @@ img { display: block; }
         <p class="section-hint">Items, photos, outfits and categories stay in this app on this phone. Nothing is sent to a server.</p>
         <button type="button" class="btn small danger" onclick="askDeleteAllData()">Delete all data</button>
       </div>
-      <p class="about">Closet Mate for Android · Version 0.6.4<br>Created by Sagar Katwal</p>
+      <p class="about">Closet Mate for Android · Version 0.6.5<br>Created by Sagar Katwal</p>
     </section>
   </main>
 
@@ -743,8 +733,19 @@ img { display: block; }
       <input type="hidden" id="item-id">
       <div class="photo-wrap">
         <input type="file" id="item-photo-input" class="file-input" accept="image/*" onchange="onPhotoSelected(event)" aria-label="Choose a photo">
-        <label for="item-photo-input" class="photo-box" id="photo-box"></label>
+        <input type="file" id="item-camera-input" class="file-input" accept="image/*" capture="environment" onchange="onPhotoSelected(event)" aria-label="Take a photo">
+        <div class="photo-box" id="photo-box"></div>
         <button type="button" class="photo-remove hidden" id="remove-photo-btn" onclick="removePhoto()">Remove photo</button>
+        <div class="photo-actions">
+          <button type="button" class="btn secondary small photo-action" id="camera-photo-btn" onclick="openCamera()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h2.2l1.4-2h8.8l1.4 2H20A1.5 1.5 0 0 1 21.5 10v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18v-8A1.5 1.5 0 0 1 4 8.5z"/><circle cx="12" cy="13.5" r="3.4"/></svg>
+            <span>Take photo</span>
+          </button>
+          <button type="button" class="btn secondary small photo-action" id="gallery-photo-btn" onclick="openGallery()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-4.5-4.5L9 18"/></svg>
+            <span>Choose photo</span>
+          </button>
+        </div>
       </div>
       <label class="field">Name *
         <input id="item-name" maxlength="80" required placeholder="Blue denim jacket" autocomplete="off">
@@ -841,6 +842,7 @@ img { display: block; }
   var photoRequest = 0;
   var photoJob = null;
   var photoSession = 0;
+  var cameraPendingSession = -1;
   var savingItem = false;
   var savingOutfit = false;
   var lastWearAt = {};
@@ -1068,18 +1070,22 @@ img { display: block; }
   function renderPhotoBox() {
     var box = document.getElementById('photo-box');
     var removeBtn = document.getElementById('remove-photo-btn');
-    if (photoJob && photoJob.session === photoSession) {
+    var busy = !!(photoJob && photoJob.session === photoSession);
+    var cameraBtn = document.getElementById('camera-photo-btn');
+    var galleryBtn = document.getElementById('gallery-photo-btn');
+    if (cameraBtn) cameraBtn.disabled = busy;
+    if (galleryBtn) galleryBtn.disabled = busy;
+    if (busy) {
       box.innerHTML = '<span class="photo-placeholder"><span class="spinner"></span><span id="photo-status-text">'
         + esc(photoStatusText || 'Processing photo...') + '</span></span>';
       removeBtn.classList.add('hidden');
       return;
     }
     if (pendingPhoto) {
-      box.innerHTML = '<img src="' + esc(pendingPhoto) + '" alt="Item photo">'
-        + '<span class="photo-edit-chip">Tap to change photo</span>';
+      box.innerHTML = '<img src="' + esc(pendingPhoto) + '" alt="Item photo">';
       removeBtn.classList.remove('hidden');
     } else {
-      box.innerHTML = '<span class="photo-placeholder">' + IMAGE_SVG + '<span>Tap to add a photo</span></span>';
+      box.innerHTML = '<span class="photo-placeholder">' + IMAGE_SVG + '<span>No photo yet</span></span>';
       removeBtn.classList.add('hidden');
     }
   }
@@ -1107,7 +1113,9 @@ img { display: block; }
     document.getElementById('item-size').value = editing ? (editing.size || '') : '';
     document.getElementById('item-notes').value = editing ? (editing.notes || '') : '';
     pendingPhoto = editing ? (editing.photo || null) : null;
+    cameraPendingSession = -1;
     document.getElementById('item-photo-input').value = '';
+    document.getElementById('item-camera-input').value = '';
     renderPhotoBox();
     document.getElementById('delete-item-btn').classList.toggle('hidden', !editing);
     openBackdrop('item-modal');
@@ -1117,6 +1125,7 @@ img { display: block; }
     closeBackdrop('item-modal');
     editingItemId = null;
     pendingPhoto = null;
+    cameraPendingSession = -1;
     photoSession += 1;
     photoJob = null;
   };
@@ -1124,6 +1133,7 @@ img { display: block; }
   window.removePhoto = function () {
     pendingPhoto = null;
     document.getElementById('item-photo-input').value = '';
+    document.getElementById('item-camera-input').value = '';
     renderPhotoBox();
   };
 
@@ -1265,18 +1275,13 @@ img { display: block; }
     if (el) el.textContent = text;
   }
 
-  window.onPhotoSelected = function (event) {
-    var input = event.target;
-    var file = input.files && input.files[0];
-    if (!file) return;
+  function startPhoto(file) {
     if (photoJob && photoJob.session === photoSession) {
       showToast('Please wait. The photo is still processing.');
-      input.value = '';
       return;
     }
     if (file.type && file.type.indexOf('image/') !== 0) {
       showToast('Please choose an image file.');
-      input.value = '';
       return;
     }
     photoRequest += 1;
@@ -1328,7 +1333,49 @@ img { display: block; }
     }).then(function () {
       if (photoJob === job) photoJob = null;
       if (session === photoSession) renderPhotoBox();
-      input.value = '';
+    });
+  }
+
+  window.onPhotoSelected = function (event) {
+    var input = event.target;
+    var file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    startPhoto(file);
+  };
+
+  window.openGallery = function () {
+    if (photoJob && photoJob.session === photoSession) return;
+    document.getElementById('item-photo-input').click();
+  };
+
+  window.openCamera = function () {
+    if (photoJob && photoJob.session === photoSession) return;
+    if (window.ClosetMateCamera && typeof window.ClosetMateCamera.takePhoto === 'function') {
+      cameraPendingSession = photoSession;
+      window.ClosetMateCamera.takePhoto();
+      return;
+    }
+    document.getElementById('item-camera-input').click();
+  };
+
+  // The Android app calls this after the camera app returns a photo.
+  window.onCameraPhoto = function () {
+    if (!document.getElementById('item-modal').classList.contains('open')) return;
+    if (cameraPendingSession !== photoSession) return;
+    cameraPendingSession = -1;
+    if (photoJob && photoJob.session === photoSession) {
+      showToast('Please wait. The photo is still processing.');
+      return;
+    }
+    fetch('/__camera/photo?t=' + Date.now(), { cache: 'no-store' }).then(function (response) {
+      if (!response.ok) throw new Error('camera photo missing');
+      return response.blob();
+    }).then(function (blob) {
+      startPhoto(new File([blob], 'camera-photo.jpg', { type: blob.type || 'image/jpeg' }));
+    }).catch(function (err) {
+      console.warn('[camera]', err);
+      showToast('Could not get the photo from the camera.');
     });
   };
 

@@ -14,13 +14,13 @@ Created by **Sagar Katwal**.
 
 Get the latest builds from [GitHub Releases](https://github.com/sagarxettri000/closet-mate/releases/latest):
 
-- **Windows installer:** [`Closet-Mate-Setup-0.6.4.exe`](https://github.com/sagarxettri000/closet-mate/releases/download/v0.6.4/Closet-Mate-Setup-0.6.4.exe)
-- **Windows portable:** [`Closet-Mate-Portable-0.6.4.exe`](https://github.com/sagarxettri000/closet-mate/releases/download/v0.6.4/Closet-Mate-Portable-0.6.4.exe) (no install needed)
-- **Android APK:** [`Closet-Mate-Android-0.6.4.apk`](https://github.com/sagarxettri000/closet-mate/releases/download/v0.6.4/Closet-Mate-Android-0.6.4.apk)
+- **Windows installer:** [`Closet-Mate-Setup-0.6.5.exe`](https://github.com/sagarxettri000/closet-mate/releases/download/v0.6.5/Closet-Mate-Setup-0.6.5.exe)
+- **Windows portable:** [`Closet-Mate-Portable-0.6.5.exe`](https://github.com/sagarxettri000/closet-mate/releases/download/v0.6.5/Closet-Mate-Portable-0.6.5.exe) (no install needed)
+- **Android APK:** [`Closet-Mate-Android-0.6.5.apk`](https://github.com/sagarxettri000/closet-mate/releases/download/v0.6.5/Closet-Mate-Android-0.6.5.apk)
 
 **Windows app:** Runs the full Closet Mate server on your PC and opens it in its own window. Data is stored in `%APPDATA%/Closet Mate/data`. The local server listens on port `3737` (or the next free port if that one is busy). Windows SmartScreen may warn because the build is not code-signed. Choose "More info" then "Run anyway".
 
-**Android app (offline, standalone):** Works on its own on your phone. No PC, server, account, or internet connection is needed. Save clothes with photos, create outfits, mark outfits as worn, and add your own categories. Photos get their background removed automatically by on-device AI, and you can turn that off in Profile > Photos. All data stays on your phone. The APK is debug-signed for direct install; allow installation from unknown sources on your phone. If you installed an older Android version (v0.6.1 or v0.6.2), uninstall it first because the signing key changed.
+**Android app (offline, standalone):** Works on its own on your phone. No PC, server, account, or internet connection is needed. Save clothes with photos (choose from the gallery or take a photo with the camera button), create outfits, mark outfits as worn, and add your own categories. Photos get their background removed automatically by on-device AI, and you can turn that off in Profile > Photos. All data stays on your phone. The APK is debug-signed for direct install; allow installation from unknown sources on your phone. Uninstall any older Android version first because each build has a new signing key.
 
 ---
 
@@ -40,6 +40,7 @@ Or from the same wardrobe sharing page, if you would like grant someone else per
 
 #### Release
 
+- `v0.6.5 - December 27, 2026`: Camera button in the Android app: take a clothing photo with the phone camera right from the Add item form, next to the gallery button; new photos still get automatic on-device background removal
 - `v0.6.4 - December 27, 2026`: Automatic on-device background removal is back in the offline Android app (works without internet), with a toggle in Profile > Photos; larger APK because the AI model is inside the app
 - `v0.6.3 - December 26, 2026`: Android reliability fixes: filter and search reset after adding an item, photo processing save/cancel race fixed, double-tap protection, better keyboard and landscape layout, visible navigation bar buttons
 - `v0.6.2 - December 26, 2026`: Offline standalone Android app with wardrobe data stored on the phone, plus updated Windows desktop builds
