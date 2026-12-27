@@ -83,3 +83,7 @@ node_modules/
 /android/app/build/
 /android/local.properties
 *.keystore
+
+# Generated on-device AI assets for the Android app (built by scripts/prepare-android.mjs)
+/android/app/src/main/assets/app/modules/
+/android/app/src/main/assets/app/bg-removal-models/

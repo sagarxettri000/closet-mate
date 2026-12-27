@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setUserAgentString(settings.getUserAgentString() + " ClosetMateAndroid/0.6.3");
+        settings.setUserAgentString(settings.getUserAgentString() + " ClosetMateAndroid/0.6.4");
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             settings.setForceDark(WebSettings.FORCE_DARK_OFF);
         }
@@ -126,8 +126,13 @@ public class MainActivity extends Activity {
         if (TextUtils.isEmpty(path) || "/".equals(path)) {
             path = "/index.html";
         }
+        // Cross-origin isolation lets the on-device background remover use
+        // multi-threaded WebAssembly. Without it, it runs in one thread slower.
         Map<String, String> headers = new HashMap<>();
         headers.put("Cache-Control", "no-cache");
+        headers.put("Cross-Origin-Opener-Policy", "same-origin");
+        headers.put("Cross-Origin-Embedder-Policy", "require-corp");
+        headers.put("Cross-Origin-Resource-Policy", "same-origin");
         if (path.contains("..")) {
             return textResponse("Not found", 404, "Not Found", headers);
         }
@@ -168,7 +173,8 @@ public class MainActivity extends Activity {
     private String mimeFor(String path) {
         String lower = path.toLowerCase();
         if (lower.endsWith(".html") || lower.endsWith(".htm")) return "text/html";
-        if (lower.endsWith(".js")) return "application/javascript";
+        if (lower.endsWith(".js") || lower.endsWith(".mjs")) return "application/javascript";
+        if (lower.endsWith(".wasm")) return "application/wasm";
         if (lower.endsWith(".css")) return "text/css";
         if (lower.endsWith(".svg")) return "image/svg+xml";
         if (lower.endsWith(".png")) return "image/png";
